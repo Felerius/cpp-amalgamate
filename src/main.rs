@@ -71,12 +71,14 @@ fn run_with_writer(opts: &Opts, writer: impl Write) -> Result<()> {
         unresolvable_quote_include: opts.unresolvable_quote_include_handling(),
         unresolvable_system_include: opts.unresolvable_system_include_handling(),
     };
+    let pragma_once = opts.pragma_once;
     let mut processor = Processor::new(
         writer,
         resolver,
         opts.line_directives,
         filter,
         error_handling_opts,
+        pragma_once,
     );
     opts.files
         .iter()

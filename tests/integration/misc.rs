@@ -53,3 +53,15 @@ fn multiple_source_files() -> Result<()> {
         .stdout("abc");
     Ok(())
 }
+
+#[test]
+fn pragma_once() -> Result<()> {
+    util::builder()
+        .source_file("test")?
+        .command()
+        .arg("--pragma-once")
+        .assert()
+        .success()
+        .stdout("#pragma once\ntest");
+    Ok(())
+}
