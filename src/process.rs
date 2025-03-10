@@ -98,6 +98,8 @@ pub struct Processor<W> {
     expected_line: Option<LineRef>,
     error_handling_opts: ErrorHandlingOpts,
     regexes: Regexes,
+    guard_emitted: bool,
+    pragma_once: bool,
 }
 
 impl<W: Write> Processor<W> {
@@ -107,6 +109,7 @@ impl<W: Write> Processor<W> {
         line_directives: bool,
         inlining_filter: InliningFilter,
         error_handling_opts: ErrorHandlingOpts,
+        pragma_once: bool,
     ) -> Self {
         let expected_line = line_directives.then(|| LineRef {
             file_idx: EMPTY_STACK_IDX,
@@ -122,6 +125,8 @@ impl<W: Write> Processor<W> {
             expected_line,
             error_handling_opts,
             regexes: Regexes::new(),
+            guard_emitted: false,
+            pragma_once,
         }
     }
 
@@ -306,6 +311,10 @@ impl<W: Write> Processor<W> {
     }
 
     pub fn process(&mut self, source_file: &Path) -> Result<()> {
+        if self.pragma_once && !self.guard_emitted {
+            self.guard_emitted = true;
+            self.writer.write(b"#pragma once\n")?;
+        }
         info!("Processing source file {:?}", debug_file_name(source_file));
         let canonical_path = source_file.canonicalize().with_context(|| {
             format!(

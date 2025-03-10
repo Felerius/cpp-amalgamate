@@ -179,6 +179,12 @@ pub struct Opts {
     /// original files.
     #[clap(long)]
     pub line_directives: bool,
+
+    /// Add #pragma once
+    ///
+    /// This will prepend #pragma once to the amalgamated file
+    #[clap(long)]
+    pub pragma_once: bool,
 }
 
 fn with_indices<'a, T>(
