@@ -70,7 +70,7 @@ struct Regexes {
 
 impl Regexes {
     fn new() -> Self {
-        let include = static_regex(r#"^\s*#\s*include\s*(["<][^>"]+[">])\s*$"#);
+        let include = static_regex(r#"^\s*#\s*(?:include|import)\s*(["<][^>"]+[">])\s*$"#);
         let include_locs = include.capture_locations();
         Self {
             include,
